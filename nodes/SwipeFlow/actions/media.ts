@@ -34,7 +34,9 @@ export const mediaActions: Record<string, ActionHandler> = {
 		const binary = ctx.helpers.assertBinaryData(i, property);
 		const buffer = await ctx.helpers.getBinaryDataBuffer(i, property);
 		const fileName =
-			(ctx.getNodeParameter('fileName', i, '') as string) || binary.fileName || 'file';
+			((ctx.getNodeParameter('options', i, {}) as IDataObject).fileName as string) ||
+			binary.fileName ||
+			'file';
 
 		const ticket = await client.media.createUpload(projectId, {
 			filename: fileName,
@@ -58,7 +60,9 @@ export const mediaActions: Record<string, ActionHandler> = {
 	},
 
 	importFromUrl: async (ctx, client, i) => {
-		const fileName = ctx.getNodeParameter('fileName', i, '') as string;
+		const fileName = (ctx.getNodeParameter('options', i, {}) as IDataObject).fileName as
+			| string
+			| undefined;
 		const media = await client.media.importFromUrl(projectIdOf(ctx, i), {
 			url: ctx.getNodeParameter('url', i) as string,
 			...(fileName && { fileName }),

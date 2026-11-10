@@ -157,120 +157,119 @@ export function contentProperties(displayOptions: IDisplayOptions): INodePropert
 	];
 }
 
-/** Delivery mode and polling settings for a node that waits on a decision. */
 /** Adds conditions to a node's base display options without dropping its existing ones. */
 export function withShow(base: IDisplayOptions, extra: Record<string, unknown[]>): IDisplayOptions {
 	return { show: { ...base.show, ...extra } } as IDisplayOptions;
 }
 
-export function deliveryProperties(displayOptions: IDisplayOptions): INodeProperties[] {
-	const pollingOnly = (base: IDisplayOptions): IDisplayOptions =>
-		withShow(base, { deliveryMode: ['polling'] });
-	return [
-		{
-			displayName: 'Delivery Mode',
-			name: 'deliveryMode',
-			type: 'options',
-			default: 'webhook',
-			description: 'How n8n learns about the decision',
-			options: [
-				{
-					name: 'Webhook',
-					value: 'webhook',
-					description:
-						'SwipeFlow calls n8n when the decision is made. The execution does not hold a worker.',
+/** Delivery mode, polling interval and time limit for an operation that waits on a decision. */
+export function waitOptionsProperty(displayOptions: IDisplayOptions): INodeProperties {
+	return {
+		displayName: 'Options',
+		name: 'waitOptions',
+		type: 'collection',
+		placeholder: 'Add Option',
+		default: {},
+		displayOptions,
+		options: [
+			{
+				displayName: 'Delivery Mode',
+				name: 'deliveryMode',
+				type: 'options',
+				default: 'webhook',
+				description: 'How n8n learns about the decision',
+				options: [
+					{
+						name: 'Polling',
+						value: 'polling',
+						description:
+							'Check SwipeFlow at an interval. Use when SwipeFlow cannot reach n8n. Holds a worker while waiting, and needs a Limit Wait Time.',
+					},
+					{
+						name: 'Webhook',
+						value: 'webhook',
+						description:
+							'SwipeFlow calls n8n when the decision is made. The execution does not hold a worker.',
+					},
+				],
+			},
+			{
+				displayName: 'Limit Wait Time',
+				name: 'limitWaitTime',
+				type: 'fixedCollection',
+				placeholder: 'Add Time Limit',
+				typeOptions: { multipleValues: false },
+				default: {
+					values: { limitType: 'afterTimeInterval', resumeAmount: 1, resumeUnit: 'hours' },
 				},
-				{
-					name: 'Polling',
-					value: 'polling',
-					description:
-						'Check SwipeFlow at an interval. Use when SwipeFlow cannot reach n8n. Holds a worker while waiting.',
-				},
-			],
-			displayOptions,
-		},
-		{
-			displayName: 'Polling Interval (Minutes)',
-			name: 'pollingIntervalMinutes',
-			type: 'number',
-			typeOptions: { minValue: 1 },
-			default: 5,
-			description: 'Minutes between checks for a decision. Polling stops at the Limit Wait Time.',
-			displayOptions: pollingOnly(displayOptions),
-		},
-	];
-}
-
-/** Limit Wait Time settings for a node that waits on a decision. */
-export function waitLimitProperties(base: IDisplayOptions): INodeProperties[] {
-	return [
-		// Waiting
-		{
-			displayName: 'Limit Wait Time',
-			name: 'limitWaitTime',
-			type: 'boolean',
-			default: false,
-			description: 'Whether to continue the workflow without a decision after a time limit',
-			displayOptions: base,
-		},
-		{
-			displayName: 'Limit Type',
-			name: 'limitType',
-			type: 'options',
-			default: 'afterTimeInterval',
-			description: 'Sets how the wait time limit is defined',
-			options: [
-				{
-					name: 'After Time Interval',
-					value: 'afterTimeInterval',
-					description: 'Waits for a certain amount of time',
-				},
-				{
-					name: 'At Specified Time',
-					value: 'atSpecifiedTime',
-					description: 'Waits until a specific date and time',
-				},
-			],
-			displayOptions: withShow(base, { limitWaitTime: [true] }),
-		},
-		{
-			displayName: 'Amount',
-			name: 'resumeAmount',
-			type: 'number',
-			typeOptions: { minValue: 0, numberPrecision: 2 },
-			default: 1,
-			description: 'The time to wait',
-			displayOptions: withShow(base, {
-				limitWaitTime: [true],
-				limitType: ['afterTimeInterval'],
-			}),
-		},
-		{
-			displayName: 'Unit',
-			name: 'resumeUnit',
-			type: 'options',
-			default: 'hours',
-			description: 'Unit of the wait time',
-			options: [
-				{ name: 'Days', value: 'days' },
-				{ name: 'Hours', value: 'hours' },
-				{ name: 'Minutes', value: 'minutes' },
-			],
-			displayOptions: withShow(base, {
-				limitWaitTime: [true],
-				limitType: ['afterTimeInterval'],
-			}),
-		},
-		{
-			displayName: 'Max Date and Time',
-			name: 'maxDateAndTime',
-			type: 'dateTime',
-			default: '',
-			description: 'Continue the workflow at this time if there is still no decision',
-			displayOptions: withShow(base, {
-				limitWaitTime: [true],
-				limitType: ['atSpecifiedTime'],
-			}),
-		},
-	];
+				description: 'Continue the workflow on Timed out if there is no decision by then',
+				options: [
+					{
+						displayName: 'Values',
+						name: 'values',
+						values: [
+							{
+								displayName: 'Limit Type',
+								name: 'limitType',
+								type: 'options',
+								default: 'afterTimeInterval',
+								description: 'Sets how the wait time limit is defined',
+								options: [
+									{
+										name: 'After Time Interval',
+										value: 'afterTimeInterval',
+										description: 'Waits for a certain amount of time',
+									},
+									{
+										name: 'At Specified Time',
+										value: 'atSpecifiedTime',
+										description: 'Waits until a specific date and time',
+									},
+								],
+							},
+							{
+								displayName: 'Amount',
+								name: 'resumeAmount',
+								type: 'number',
+								typeOptions: { minValue: 0, numberPrecision: 2 },
+								default: 1,
+								description: 'The time to wait',
+								displayOptions: { show: { limitType: ['afterTimeInterval'] } },
+							},
+							{
+								displayName: 'Unit',
+								name: 'resumeUnit',
+								type: 'options',
+								default: 'hours',
+								description: 'Unit of the wait time',
+								options: [
+									{ name: 'Days', value: 'days' },
+									{ name: 'Hours', value: 'hours' },
+									{ name: 'Minutes', value: 'minutes' },
+								],
+								displayOptions: { show: { limitType: ['afterTimeInterval'] } },
+							},
+							{
+								displayName: 'Max Date and Time',
+								name: 'maxDateAndTime',
+								type: 'dateTime',
+								default: '',
+								description: 'Continue the workflow at this time if there is still no decision',
+								displayOptions: { show: { limitType: ['atSpecifiedTime'] } },
+							},
+						],
+					},
+				],
+			},
+			{
+				displayName: 'Polling Interval (Minutes)',
+				name: 'pollingIntervalMinutes',
+				type: 'number',
+				typeOptions: { minValue: 1 },
+				default: 5,
+				description:
+					'Minutes between checks for a decision when Delivery Mode is Polling. Polling stops at the Limit Wait Time.',
+			},
+		],
+	};
 }

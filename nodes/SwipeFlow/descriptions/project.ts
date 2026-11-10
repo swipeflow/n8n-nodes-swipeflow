@@ -55,12 +55,21 @@ export const projectProperties: INodeProperties[] = [
 		displayOptions: forV2('project', ['create', 'resolve']),
 	},
 	{
-		displayName: 'Description',
-		name: 'description',
-		type: 'string',
-		default: '',
-		description: 'What the project is for',
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
 		displayOptions: forV2('project', ['create', 'resolve']),
+		options: [
+			{
+				displayName: 'Description',
+				name: 'description',
+				type: 'string',
+				default: '',
+				description: 'What the project is for',
+			},
+		],
 	},
 	{
 		displayName: 'Update Fields',

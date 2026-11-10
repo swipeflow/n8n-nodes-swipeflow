@@ -66,11 +66,20 @@ export const projectTriggerProperties: INodeProperties[] = [
 		displayOptions: forV2('projectTrigger', ['create']),
 	},
 	{
-		displayName: 'Payload',
-		name: 'payload',
-		type: 'json',
-		default: '{}',
-		description: 'Extra JSON object merged into the event data',
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
 		displayOptions: forV2('projectTrigger', ['run']),
+		options: [
+			{
+				displayName: 'Payload',
+				name: 'payload',
+				type: 'json',
+				default: '{}',
+				description: 'Extra JSON object merged into the event data',
+			},
+		],
 	},
 ];

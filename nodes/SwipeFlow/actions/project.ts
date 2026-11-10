@@ -8,7 +8,8 @@ export const projectActions: Record<string, ActionHandler> = {
 		asData(
 			await client.projects.create({
 				name: ctx.getNodeParameter('name', i) as string,
-				description: ctx.getNodeParameter('description', i, '') as string,
+				description: ((ctx.getNodeParameter('additionalFields', i, {}) as IDataObject)
+					.description ?? '') as string,
 			}),
 		),
 
@@ -16,7 +17,8 @@ export const projectActions: Record<string, ActionHandler> = {
 		asData(
 			await client.projects.resolve({
 				name: ctx.getNodeParameter('name', i) as string,
-				description: ctx.getNodeParameter('description', i, '') as string,
+				description: ((ctx.getNodeParameter('additionalFields', i, {}) as IDataObject)
+					.description ?? '') as string,
 			}),
 		),
 

@@ -32,9 +32,57 @@ const commit = execFileSync('git', ['-C', sdkRoot, 'rev-parse', '--short', 'HEAD
 	encoding: 'utf8',
 }).trim();
 
+function walk(dir) {
+	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+		const path = join(dir, entry.name);
+		return entry.isDirectory() ? (entry.name === 'sdk' ? [] : walk(path)) : [path];
+	});
+}
+
+// Keeps the models the node's own code names, plus the models those refer to.
+function pruneUnusedModels() {
+	const modelsDir = join(target, 'models');
+	const available = new Set(readdirSync(modelsDir).map((name) => name.replace(/\.ts$/, '')));
+	const sources = [
+		...walk(join(root, 'nodes')),
+		join(target, 'client.ts'),
+		join(sdkRoot, 'src/media.ts'),
+	].filter((file) => file.endsWith('.ts'));
+	const wanted = new Set();
+	const queue = [];
+	const want = (name) => {
+		if (available.has(name) && !wanted.has(name)) {
+			wanted.add(name);
+			queue.push(name);
+		}
+	};
+	for (const file of sources) {
+		const text = readFileSync(file, 'utf8');
+		for (const block of text.matchAll(
+			/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'[^']*(?:sdk|models)'/g,
+		)) {
+			for (const part of block[1].split(','))
+				want(
+					part
+						.replace(/^\s*type\s+/, '')
+						.trim()
+						.split(/\s+/)[0],
+				);
+		}
+	}
+	while (queue.length) {
+		const text = readFileSync(join(modelsDir, `${queue.pop()}.ts`), 'utf8');
+		for (const match of text.matchAll(/from '\.\/(\w+)'/g)) want(match[1]);
+	}
+	for (const name of available) {
+		if (!wanted.has(name)) rmSync(join(modelsDir, `${name}.ts`));
+	}
+}
+
 rmSync(join(target, 'models'), { recursive: true, force: true });
 mkdirSync(join(target, 'models'), { recursive: true });
 cpSync(join(sdkRoot, 'src/generated/models'), join(target, 'models'), { recursive: true });
+pruneUnusedModels();
 
 // The generated files carry a blanket `eslint-disable`. The stock lint config (enforced by
 // `n8n.strict`) reports it as unused in files that need no suppression, so keep it only
@@ -47,11 +95,16 @@ for (const name of readdirSync(join(target, 'models'))) {
 		writeFileSync(file, source.replace('/* eslint-disable */\n', ''));
 	}
 }
+
 cpSync(join(sdkRoot, 'src/media.ts'), join(target, 'media.ts'));
 
+const kept = new Set(readdirSync(join(target, 'models')).map((name) => name.replace(/\.ts$/, '')));
 const modelExports = readFileSync(join(sdkRoot, 'src/generated/index.ts'), 'utf8')
 	.split('\n')
-	.filter((line) => line.startsWith('export') && line.includes("'./models/"));
+	.filter((line) => {
+		const match = line.match(/^export .* from '\.\/models\/(\w+)'/);
+		return match !== null && kept.has(match[1]);
+	});
 
 writeFileSync(
 	join(target, 'models.ts'),
@@ -65,7 +118,7 @@ writeFileSync(
 		'',
 		`Source: \`@swipeflow/sdk\` ${version} (swipeflow-sdk-ts @ ${commit})`,
 		'',
-		'Copied by `scripts/sync-sdk.mjs`: `models/`, `models.ts` and `media.ts`. Do not edit them by hand;',
+		'Copied by `scripts/sync-sdk.mjs`: only the models the node uses, `models.ts` and `media.ts`. Do not edit them by hand;',
 		'refresh with `npm run sync-sdk` after the SDK is regenerated.',
 		'',
 		'`client.ts` and `index.ts` are hand-written for this package.',

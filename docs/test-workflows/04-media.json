@@ -78,7 +78,9 @@
           "value": ""
         },
         "binaryPropertyName": "data",
-        "fileName": "n8n-test.png"
+        "options": {
+          "fileName": "n8n-test.png"
+        }
       },
       "credentials": {
         "SwipeFlowApiKey": {
@@ -165,7 +167,9 @@
           "value": ""
         },
         "url": "https://placehold.co/300x200.png",
-        "fileName": "imported.png"
+        "options": {
+          "fileName": "imported.png"
+        }
       },
       "credentials": {
         "SwipeFlowApiKey": {

@@ -31,7 +31,7 @@ Steps that need a person are marked **swipe**: open the SwipeFlow app, find the 
 | 3 | `03-wait-for-decision.json` | Create and Wait for Decision, routing by decision, Mark as Processed, the change-request loop with Create Version and Wait for Decision, timeout | **swipe** | Approve: *Result: approved*. Reject: *Result: rejected*. Request changes: a revised version appears in the app; approve it and the run ends on *Result: after revision*. No action for 10 minutes: *Result: timeout* |
 | 4 | `04-media.json` | Media usage, upload from binary, image item with a media reference, resolve media, import from URL, get, list unattached, download, delete | no | Runs to the end with no error. The imported file is listed as unattached, downloaded and then deleted |
 | 5 | `05-projects-webhooks-triggers-custom-call.json` | Project create, update, get, get many, delete; webhook create, test, get many, delete; manual trigger create, get many, run, delete; Get Next Pending; Custom API Call | no | **Publish** it and put its production URL in *Create webhook*. The last step (a full URL) is refused on purpose and continues past the error |
-| 10 | `10-approval-node.json` | SwipeFlow Approval node: one output per outcome, 2 minute limit | **swipe** | Approved, Rejected and Change requested leave on their own output (and *Always*); no action for 2 minutes leaves on *Timed out* |
+| 10 | `10-approval-node.json` | SwipeFlow Create and Wait for Decision: one output per outcome, 2 minute limit | **swipe** | Approved, Rejected and Change requested leave on their own output (and *Always*); no action for 2 minutes leaves on *Timed out* |
 | 11 | `11-ux-audit-operations.json` | Carousel create with a media reference; invalid carousel JSON and an empty carousel (both caught before the request); Simplify on and off; Get Many; Reject | no | Both bad-carousel steps output `{"error": "…"}` and the run continues. The final Delete fails on purpose, because SwipeFlow only deletes pending items with no decisions |
 
 Not exported, because they need third-party credentials: Gmail reply approval, Google Doc to Notion, and an AI agent with the SwipeFlow HITL tool. They exercise the same nodes, with Gmail, Google Docs, Notion and Anthropic in front.
@@ -40,7 +40,7 @@ Not exported, because they need third-party credentials: Gmail reply approval, G
 
 These are the parts a workflow cannot show:
 
-- **Human review.** Open the node panel and choose *Human review*. **SwipeFlow Approval** is listed next to the other approval nodes.
+- **Human review.** Open the node panel and choose *Human review*. **SwipeFlow** is listed next to the other approval nodes.
 - **Project picker.** On any SwipeFlow node, set Project to *From list*, open it and type part of a project name.
 - **Content.** On *Create*, switch Content Type between Text, HTML, Image, Video, Audio and Carousel. The Content field and its help change with the type.
 - **Simplify.** Turn it off on *Get* and compare the output.

@@ -3,9 +3,8 @@ import {
 	CONTENT_HINT,
 	contentProperties,
 	CONTENT_TYPE_OPTIONS,
-	deliveryProperties,
 	forV2,
-	waitLimitProperties,
+	waitOptionsProperty,
 	projectLocator,
 	returnAllAndLimit,
 } from './common';
@@ -132,6 +131,13 @@ export const itemOperations: INodeProperties = {
 
 export const createAdditionalOptions: INodeProperties['options'] = [
 	{
+		displayName: 'Description',
+		name: 'description',
+		type: 'string',
+		default: '',
+		description: 'Context for the reviewer',
+	},
+	{
 		displayName: 'Expiration Date',
 		name: 'expiresAt',
 		type: 'dateTime',
@@ -184,14 +190,6 @@ export const itemProperties: INodeProperties[] = [
 		required: true,
 		default: '',
 		description: 'What the reviewer sees first',
-		displayOptions: forV2('item', ['create', 'sendAndWait']),
-	},
-	{
-		displayName: 'Description',
-		name: 'description',
-		type: 'string',
-		default: '',
-		description: 'Context for the reviewer',
 		displayOptions: forV2('item', ['create', 'sendAndWait']),
 	},
 	{
@@ -273,12 +271,29 @@ export const itemProperties: INodeProperties[] = [
 
 	// Decisions
 	{
-		displayName: 'Comment',
-		name: 'comment',
-		type: 'string',
-		default: '',
-		description: 'Optional note recorded with the decision',
+		displayName: 'Options',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add Option',
+		default: {},
 		displayOptions: forV2('item', ['approve', 'reject']),
+		options: [
+			{
+				displayName: 'Comment',
+				name: 'comment',
+				type: 'string',
+				default: '',
+				description: 'Optional note recorded with the decision',
+			},
+			{
+				displayName: 'Target Version',
+				name: 'targetVersion',
+				type: 'number',
+				typeOptions: { minValue: 1 },
+				default: 1,
+				description: 'The version the decision applies to. Defaults to the latest.',
+			},
+		],
 	},
 	{
 		displayName: 'Comment',
@@ -473,6 +488,5 @@ export const itemProperties: INodeProperties[] = [
 		displayOptions: forV2('item', SIMPLIFIED_OPERATIONS),
 	},
 
-	...waitLimitProperties(forV2('item', WAIT_OPERATIONS)),
-	...deliveryProperties(forV2('item', WAIT_OPERATIONS)),
+	waitOptionsProperty(forV2('item', WAIT_OPERATIONS)),
 ];

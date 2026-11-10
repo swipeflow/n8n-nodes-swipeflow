@@ -22,13 +22,13 @@ Add a **SwipeFlow API** credential in n8n. Paste an API key from SwipeFlow (Sett
    - `rejected`: stop, or notify someone.
    - `change_requested`: revise using `{{ $json.comment }}`, then **Item → Create Version** and **Item → Wait for Decision** with the same `{{ $json.itemId }}`.
 
-While it waits, n8n stores the execution and does not hold a worker for it. Use *Limit Wait Time* if it must not wait forever. After the limit the workflow continues with the node's input unchanged, so `{{ $json.decision }}` is empty. The item stays pending in SwipeFlow. Polling mode requires a limit.
+While it waits, n8n stores the execution and does not hold a worker for it. Use *Limit Wait Time* if it must not wait forever. After the limit the run leaves through **Timed out** with the node's input unchanged, so `{{ $json.decision }}` is empty. The item stays pending in SwipeFlow. Polling mode requires a limit.
 
 Both wait operations also take **Delivery Mode → Polling**, for installs where SwipeFlow cannot call n8n. See *Polling instead of webhooks* below.
 
-## Approval node with separate outputs
+## Separate outputs per decision
 
-**SwipeFlow Approval** (listed under *Human review* in the node picker) does the same wait, with one output per outcome, so no IF node is needed:
+**Create and Wait for Decision** and **Wait for Decision** (the SwipeFlow node is listed under *Human review* in the node picker) have one output per outcome, so no IF node is needed:
 
 | Output | Runs when |
 | --- | --- |
@@ -40,15 +40,13 @@ Both wait operations also take **Delivery Mode → Polling**, for installs where
 
 Each output receives the same JSON as the Create and Wait outcome, so `{{ $json.decision }}` and `{{ $json.itemId }}` work the same way.
 
-Set *Title*, *Content Type* and *Content* as for Create and Wait for Decision. *Additional Fields* (expiration, idempotency key, media, metadata) work the same way too.
-
 A decision on a webhook wait runs exactly one of the four decision outputs, and the **Always** output alongside it. n8n runs every output that has items, so a run can continue down two branches at once.
 
 **Timeouts.** The **Timed out** output runs when *Limit Wait Time* passes with no decision, in either delivery mode. In webhook mode n8n's own timer resumes the run, so that timeout's JSON is the node's input without a `decision` field; the branch itself tells you it timed out. Expiry on the SwipeFlow side (requests expiring before the limit) is not wired yet: it needs swipeflow/swipeflow#424, and will get its own output when it is.
 
 ## Using the approval as an AI agent tool
 
-Connect the **SwipeFlow Approval** node to an AI Agent's *Tool* input. The agent then calls it to ask a person before acting, and gets the decision back as its tool result.
+Connect the **SwipeFlow** node (Create and Wait for Decision) to an AI Agent's *Tool* input. The agent then calls it to ask a person before acting, and gets the decision back as its tool result.
 
 - Set **Delivery Mode** to **Polling** and turn on **Limit Wait Time** for tool use. In webhook mode the wait is paused between runs, and the tool result after a webhook resume is not verified.
 - The tool returns the decision JSON on one output, so the agent can read it. The agent sees the approval's `decision` field (for example `approved`) and `comment`.
@@ -57,11 +55,11 @@ Connect the **SwipeFlow Approval** node to an AI Agent's *Tool* input. The agent
 
 ## Polling instead of webhooks
 
-Set **Delivery Mode** to **Polling** on the Approval node, or on Create and Wait for Decision or Wait for Decision. n8n then reads the item every *Polling Interval* (at least 1 minute, default 5) until a decision is made or *Limit Wait Time* passes. Polling needs a time limit, so the node refuses to start without one.
+Set **Delivery Mode** to **Polling** on Create and Wait for Decision or Wait for Decision. n8n then reads the item every *Polling Interval* (at least 1 minute, default 5) until a decision is made or *Limit Wait Time* passes. Polling needs a time limit, so the node refuses to start without one.
 
 - Use polling when SwipeFlow cannot reach your n8n instance (a private network, or no public URL).
 - Polling holds an n8n worker for the whole wait. Keep the timeout short enough for that, and make sure the n8n execution timeout is longer than the polling timeout.
-- On timeout the Approval node takes **Timed out**. The SwipeFlow node continues with its input unchanged, as a time-limited webhook wait does.
+- On timeout the run takes **Timed out**.
 - Webhook delivery is the default and does not hold a worker. Use it whenever SwipeFlow can reach n8n.
 
 ## React to events in another workflow

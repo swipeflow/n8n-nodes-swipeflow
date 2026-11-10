@@ -296,7 +296,12 @@ describe('project operations', () => {
 	it('create sends name and description', async () => {
 		api.stub('POST', /\/v1\/projects$/, { id: 'p9', name: 'New' });
 		expect(
-			await exec({ resource: 'project', operation: 'create', name: 'New', description: 'About' }),
+			await exec({
+				resource: 'project',
+				operation: 'create',
+				name: 'New',
+				additionalFields: { description: 'About' },
+			}),
 		).toEqual([{ id: 'p9', name: 'New' }]);
 		expect(lastCall().body).toEqual({ name: 'New', description: 'About' });
 	});
@@ -455,7 +460,12 @@ describe('project trigger operations', () => {
 	it('run sends the payload, parsed from JSON', async () => {
 		api.stub('POST', /triggers\/t1\/run$/, { message: 'ok' });
 		expect(
-			await exec({ ...trigger, operation: 'run', triggerId: 't1', payload: '{"batch":4}' }),
+			await exec({
+				...trigger,
+				operation: 'run',
+				triggerId: 't1',
+				additionalFields: { payload: '{"batch":4}' },
+			}),
 		).toEqual([{ message: 'ok' }]);
 		expect(lastCall()).toMatchObject({
 			path: '/v1/projects/p1/triggers/t1/run',
@@ -465,9 +475,19 @@ describe('project trigger operations', () => {
 
 	it('run sends an empty body without a payload', async () => {
 		api.stub('POST', /triggers\/t1\/run$/, { message: 'ok' });
-		await exec({ ...trigger, operation: 'run', triggerId: 't1', payload: '{}' });
+		await exec({
+			...trigger,
+			operation: 'run',
+			triggerId: 't1',
+			additionalFields: { payload: '{}' },
+		});
 		expect(lastCall().body).toEqual({ payload: {} });
-		await exec({ ...trigger, operation: 'run', triggerId: 't1', payload: '' });
+		await exec({
+			...trigger,
+			operation: 'run',
+			triggerId: 't1',
+			additionalFields: { payload: '' },
+		});
 		expect(lastCall().body).toEqual({});
 	});
 

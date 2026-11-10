@@ -16,26 +16,35 @@
     {
       "id": "2d15ca7a-28a6-5dee-82ef-767d281a8822",
       "name": "SwipeFlow Approval",
-      "type": "@swipeflow/n8n-nodes-swipeflow.swipeflowApproval",
-      "typeVersion": 1,
+      "type": "@swipeflow/n8n-nodes-swipeflow.swipeflow",
+      "typeVersion": 2,
       "position": [
         224,
         -48
       ],
       "parameters": {
+        "resource": "item",
+        "operation": "sendAndWait",
         "projectId": {
           "__rl": true,
           "mode": "list",
           "value": ""
         },
         "title": "Approval node test",
-        "description": "Approve, reject or request changes.",
         "contentType": "text",
         "content": "SwipeFlow Approval node test",
-        "limitWaitTime": true,
-        "resumeAmount": 2,
-        "resumeUnit": "minutes",
-        "additionalFields": {}
+        "additionalFields": {
+          "description": "Approve, reject or request changes."
+        },
+        "waitOptions": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 2,
+              "resumeUnit": "minutes"
+            }
+          }
+        }
       },
       "credentials": {
         "SwipeFlowApiKey": {

@@ -65,14 +65,6 @@ export const mediaProperties: INodeProperties[] = [
 		displayOptions: forV2('media', ['upload']),
 	},
 	{
-		displayName: 'File Name',
-		name: 'fileName',
-		type: 'string',
-		default: '',
-		description: 'Overrides the name of the binary file',
-		displayOptions: forV2('media', ['upload']),
-	},
-	{
 		displayName: 'URL',
 		name: 'url',
 		type: 'string',
@@ -83,12 +75,22 @@ export const mediaProperties: INodeProperties[] = [
 		displayOptions: forV2('media', ['importFromUrl']),
 	},
 	{
-		displayName: 'File Name',
-		name: 'fileName',
-		type: 'string',
-		default: '',
-		description: 'Name to store the file under. Defaults to the name in the URL.',
-		displayOptions: forV2('media', ['importFromUrl']),
+		displayName: 'Options',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add Option',
+		default: {},
+		displayOptions: forV2('media', ['upload', 'importFromUrl']),
+		options: [
+			{
+				displayName: 'File Name',
+				name: 'fileName',
+				type: 'string',
+				default: '',
+				description:
+					'Name to store the file under. Defaults to the name of the binary file, or the name in the URL.',
+			},
+		],
 	},
 	{
 		displayName: 'Put Output in Field',
