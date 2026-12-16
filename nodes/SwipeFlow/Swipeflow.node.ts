@@ -59,8 +59,8 @@ export class Swipeflow implements INodeType {
 			'Review workflow items on your phone. Swipe to approve, reject, or request changes.',
 		defaults: { name: 'SwipeFlow' },
 		codex: {
-			categories: ['HITL'],
-			subcategories: { HITL: ['Human in the Loop'] },
+			categories: ['AI'],
+			subcategories: { AI: ['Human in the Loop'] },
 		},
 		inputs: [NodeConnectionTypes.Main],
 		outputs: `={{ ${DECISION_OPERATIONS_CONDITION} ? ${JSON.stringify(
