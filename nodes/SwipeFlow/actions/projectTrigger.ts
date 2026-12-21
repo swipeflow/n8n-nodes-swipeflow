@@ -27,7 +27,7 @@ export const projectTriggerActions: Record<string, ActionHandler> = {
 	run: async (ctx, client, i) => {
 		const payload = parseJsonParameter(
 			ctx.getNode(),
-			ctx.getNodeParameter('payload', i, ''),
+			(ctx.getNodeParameter('additionalFields', i, {}) as IDataObject).payload,
 			'Payload',
 			i,
 		);

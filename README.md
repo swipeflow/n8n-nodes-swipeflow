@@ -28,7 +28,7 @@ An API key can be limited to the scopes it needs, and to specific projects. The 
 | Create, update or version items, request changes, mark processed, upload media | `reviews:request` |
 | Read items, statuses, versions or media | `reviews:read` |
 | Approve or reject an item from n8n | `reviews:decide` |
-| Wait for a decision (SwipeFlow Approval, Create and Wait, Wait for Decision) | `reviews:request`, `reviews:read`, and `projects:read` and `projects:write`, because each wait registers a short-lived webhook on the project |
+| Wait for a decision (Create and Wait, Wait for Decision) | `reviews:request`, `reviews:read`, and `projects:read` and `projects:write`, because each wait registers a short-lived webhook on the project |
 | SwipeFlow Trigger | `projects:read` and `projects:write`, to register its webhook |
 | List or manage projects, webhooks and manual triggers | `projects:read`, `projects:write` |
 
@@ -68,9 +68,9 @@ A call the key's scopes do not allow is refused by SwipeFlow with a 403.
   - A cancelled wait with no time limit leaves its webhook until you delete it under the project's webhooks in SwipeFlow. It points at a URL n8n no longer serves, so it does no harm beyond failed delivery entries in the webhook log.
 - Other events in the project also reach n8n while a wait is open; the node ignores everything except a decision on its own item.
 
-## SwipeFlow Approval node
+## Decision outputs
 
-**SwipeFlow Approval** is the same approval step with one output per outcome: **Timed out**, **Approved**, **Rejected**, **Change requested** and **Always**. It appears under *Human review* in n8n's node picker, so no IF node is needed to branch on the decision. **Always** runs for every decision, which suits audit logging.
+**Create and Wait for Decision** and **Wait for Decision** have one output per outcome: **Timed out**, **Approved**, **Rejected**, **Change requested** and **Always**. The SwipeFlow node appears under *Human review* in n8n's node picker, so no IF node is needed to branch on the decision. **Always** runs for every decision, which suits audit logging.
 
 **Timed out** runs when *Limit Wait Time* passes with no decision, in either delivery mode. Expiry on the SwipeFlow side is tracked in [swipeflow/swipeflow#424](https://github.com/swipeflow/swipeflow/issues/424) and will get its own output. See [docs/USAGE.md](docs/USAGE.md) for details and examples.
 

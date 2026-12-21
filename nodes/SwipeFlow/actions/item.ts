@@ -48,7 +48,7 @@ export function buildCreateRequest(
 	fallbackIdempotencyKey?: string,
 ): CreateItemInput {
 	const additional = ctx.getNodeParameter('additionalFields', i, {}) as IDataObject;
-	const description = ctx.getNodeParameter('description', i, '') as string;
+	const description = additional.description as string | undefined;
 	const metadata = parseJsonParameter(ctx.getNode(), additional.metadata, 'Metadata', i);
 	const mediaIds = splitIds(additional.mediaIds as string | undefined);
 	const idempotencyKey =
@@ -83,7 +83,7 @@ export function buildCreateRequest(
 function decide(decision: UpdateItemDecisionRequest.decision): ActionHandler {
 	return async (ctx, client, i) => {
 		const options = ctx.getNodeParameter('options', i, {}) as IDataObject;
-		const comment = ctx.getNodeParameter('comment', i, '') as string;
+		const comment = (options.comment ?? ctx.getNodeParameter('comment', i, '')) as string;
 		const item = await client.items.decide(projectIdOf(ctx, i), itemIdOf(ctx, i), {
 			decision,
 			...(comment && { comment }),

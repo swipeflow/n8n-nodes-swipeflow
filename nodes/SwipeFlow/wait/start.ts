@@ -9,6 +9,8 @@ import { DECISION_EVENTS, WEBHOOK_INTEGRATION_PROVIDER, WEBHOOK_TYPE } from '../
 import { configureWaitTill } from './limit';
 import { isWaitWebhookFor, waitWebhookName } from './naming';
 import { buildOutcome, outcomeFromStatus } from './outcome';
+import type { ResumeRouter } from './resume';
+import { APPROVAL_OUTPUT_NAMES } from './route';
 
 export const WAIT_EVENTS = [...DECISION_EVENTS, WebhookEvent.ITEM_DELETED];
 
@@ -91,6 +93,7 @@ export async function waitForDecision(
 	client: SwipeFlowClient,
 	projectId: string,
 	itemId: string,
+	route: ResumeRouter,
 ): Promise<INodeExecutionData[][]> {
 	const waitTill = configureWaitTill(ctx);
 	const { webhookId } = await registerWait(ctx, client, projectId, itemId, waitTill);
@@ -99,19 +102,10 @@ export async function waitForDecision(
 	const outcome = outcomeFromStatus(item.status);
 	if (outcome) {
 		if (webhookId) await client.webhooks.delete(projectId, webhookId);
-		return [
-			[
-				{
-					json: buildOutcome({ outcome, projectId, itemId, item: item as IDataObject }),
-					pairedItem: { item: 0 },
-				},
-			],
-		];
+		return route(outcome, buildOutcome({ outcome, projectId, itemId, item: item as IDataObject }));
 	}
 
+	// When the limit passes, n8n resumes with the input on output 0, which is Timed out.
 	await ctx.putExecutionToWait(waitTill);
-
-	// n8n resumes a timed-out wait by passing this node's input straight through, whatever is
-	// returned here, so downstream nodes see no `decision` field.
-	return [ctx.getInputData()];
+	return APPROVAL_OUTPUT_NAMES.map(() => []);
 }

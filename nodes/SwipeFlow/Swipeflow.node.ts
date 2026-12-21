@@ -27,10 +27,23 @@ import { getProjects, searchProjects } from './methods';
 import { CREDENTIALS_NAME, DOCS_URL, ICON } from './shared/constants';
 import { createClient } from './shared/transport';
 import { buildOutcome } from './wait/outcome';
-import { configurePollingLimit } from './wait/limit';
+import { configurePollingLimit, waitOptionsOf } from './wait/limit';
 import { pollUntilDecided } from './wait/poll';
-import { handleResume } from './wait/resume';
+import { handleResume, type ResumeRouter } from './wait/resume';
+import { APPROVAL_OUTPUT_NAMES, routeToOutput } from './wait/route';
 import { waitForDecision } from './wait/start';
+
+const DECISION_OPERATIONS_CONDITION =
+	"$parameter.resource === 'item' && ['sendAndWait', 'wait'].includes($parameter.operation)";
+
+/**
+ * As an AI tool the node returns the decision on one output, since the agent reads its first
+ * output only. In a workflow the decision goes down its own branch.
+ */
+function routerFor(nodeType: string): ResumeRouter {
+	const asTool = nodeType.endsWith('Tool');
+	return (outcome, json) => (asTool ? [[{ json }]] : routeToOutput(outcome, json));
+}
 
 export class Swipeflow implements INodeType {
 	description: INodeTypeDescription = {
@@ -43,10 +56,16 @@ export class Swipeflow implements INodeType {
 		defaultVersion: 2,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Review workflow items on your phone for FREE. Swipe to approve, reject, or request changes.',
+			'Review workflow items on your phone. Swipe to approve, reject, or request changes.',
 		defaults: { name: 'SwipeFlow' },
+		codex: {
+			categories: ['AI'],
+			subcategories: { AI: ['Human in the Loop'] },
+		},
 		inputs: [NodeConnectionTypes.Main],
-		outputs: [NodeConnectionTypes.Main],
+		outputs: `={{ ${DECISION_OPERATIONS_CONDITION} ? ${JSON.stringify(
+			APPROVAL_OUTPUT_NAMES.map((displayName) => ({ type: NodeConnectionTypes.Main, displayName })),
+		)} : ["${NodeConnectionTypes.Main}"] }}`,
 		usableAsTool: true,
 		credentials: [{ name: CREDENTIALS_NAME, required: true }],
 		webhooks: [
@@ -155,7 +174,7 @@ export class Swipeflow implements INodeType {
 	}
 
 	async webhook(this: IWebhookFunctions): Promise<IWebhookResponseData> {
-		return handleResume(this);
+		return handleResume(this, routerFor(this.getNode().type));
 	}
 }
 
@@ -167,7 +186,9 @@ async function pauseUntilDecision(
 	ctx: IExecuteFunctions,
 	operation: 'sendAndWait' | 'wait',
 ): Promise<INodeExecutionData[][]> {
-	const polling = ctx.getNodeParameter('deliveryMode', 0, 'webhook') === 'polling';
+	const route = routerFor(ctx.getNode().type);
+	const waitOptions = waitOptionsOf(ctx);
+	const polling = waitOptions.deliveryMode === 'polling';
 	const pollingDeadline = polling ? configurePollingLimit(ctx) : undefined;
 	const client = createClient(ctx);
 	const projectId = projectIdOf(ctx, 0);
@@ -184,27 +205,25 @@ async function pauseUntilDecision(
 	}
 
 	if (pollingDeadline) {
-		const intervalMinutes = ctx.getNodeParameter('pollingIntervalMinutes', 0, 5) as number;
+		const intervalMinutes = (waitOptions.pollingIntervalMinutes ?? 5) as number;
 		const decided = await pollUntilDecided(client, projectId, itemId, {
 			intervalMs: intervalMinutes * 60_000,
 			timeoutMs: Math.max(pollingDeadline.getTime() - Date.now(), 0),
 		});
-		// A timeout passes the input through, as a time-limited webhook wait does.
-		if (!decided) return [ctx.getInputData()];
-		return [
-			[
-				{
-					json: buildOutcome({
-						outcome: decided.outcome,
-						projectId,
-						itemId,
-						item: decided.item as IDataObject,
-					}),
-					pairedItem: { item: 0 },
-				},
-			],
-		];
+		if (!decided) {
+			const timeout = buildOutcome({ outcome: 'timed_out', projectId, itemId });
+			return route('timed_out', { ...timeout, timeoutSource: 'n8n' });
+		}
+		return route(
+			decided.outcome,
+			buildOutcome({
+				outcome: decided.outcome,
+				projectId,
+				itemId,
+				item: decided.item as IDataObject,
+			}),
+		);
 	}
 
-	return waitForDecision(ctx, client, projectId, itemId);
+	return waitForDecision(ctx, client, projectId, itemId, route);
 }

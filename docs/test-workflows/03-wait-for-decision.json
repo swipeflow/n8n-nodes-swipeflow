@@ -31,18 +31,23 @@
           "value": ""
         },
         "title": "=Wait test {{ $now.toFormat(\"HH:mm:ss\") }}",
-        "description": "Swipe this: approve, reject, or request changes. Leave it for 10 minutes to test the timeout.",
         "contentType": "html",
         "content": "<h2>Wait for decision test</h2><p>Draft v1</p>",
         "additionalFields": {
           "metadata": {
             "source": "n8n-wait-test"
-          }
+          },
+          "description": "Swipe this: approve, reject, or request changes. Leave it for 10 minutes to test the timeout."
         },
-        "limitWaitTime": true,
-        "limitType": "afterTimeInterval",
-        "resumeAmount": 10,
-        "resumeUnit": "minutes"
+        "waitOptions": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 10,
+              "resumeUnit": "minutes"
+            }
+          }
+        }
       },
       "credentials": {
         "SwipeFlowApiKey": {
@@ -316,10 +321,15 @@
           "value": ""
         },
         "itemId": "={{ $json.id }}",
-        "limitWaitTime": true,
-        "limitType": "afterTimeInterval",
-        "resumeAmount": 10,
-        "resumeUnit": "minutes"
+        "waitOptions": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 10,
+              "resumeUnit": "minutes"
+            }
+          }
+        }
       },
       "credentials": {
         "SwipeFlowApiKey": {

@@ -43,7 +43,7 @@ describe('upload', () => {
 				operation: 'upload',
 				projectId: project,
 				binaryPropertyName: 'data',
-				fileName: options.fileNameOverride ?? '',
+				options: options.fileNameOverride ? { fileName: options.fileNameOverride } : {},
 			},
 			(helpers) => {
 				helpers.assertBinaryData.mockReturnValue(
@@ -125,7 +125,7 @@ describe('importFromUrl', () => {
 			operation: 'importFromUrl',
 			projectId: project,
 			url: 'https://example.com/a.png',
-			fileName: '',
+			options: {},
 		}).result;
 		expect(lastCall().body).toEqual({ url: 'https://example.com/a.png' });
 		expect(out.json).toMatchObject({ id: 'm2', status: 'import_pending', ref: 'media://m2' });
@@ -134,7 +134,7 @@ describe('importFromUrl', () => {
 			operation: 'importFromUrl',
 			projectId: project,
 			url: 'https://example.com/a.png',
-			fileName: 'x.png',
+			options: { fileName: 'x.png' },
 		}).result;
 		expect(lastCall().body).toEqual({ url: 'https://example.com/a.png', fileName: 'x.png' });
 	});

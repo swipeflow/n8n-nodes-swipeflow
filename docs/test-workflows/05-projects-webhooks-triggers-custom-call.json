@@ -71,7 +71,9 @@
         "resource": "project",
         "operation": "resolve",
         "name": "n8n v2 node tests",
-        "description": "Created by the n8n v2 test workflows"
+        "additionalFields": {
+          "description": "Created by the n8n v2 test workflows"
+        }
       },
       "credentials": {
         "SwipeFlowApiKey": {
@@ -93,7 +95,9 @@
         "resource": "project",
         "operation": "resolve",
         "name": "n8n v2 node tests",
-        "description": "Created by the n8n v2 test workflows"
+        "additionalFields": {
+          "description": "Created by the n8n v2 test workflows"
+        }
       },
       "credentials": {
         "SwipeFlowApiKey": {
@@ -139,7 +143,9 @@
         "resource": "project",
         "operation": "create",
         "name": "=n8n temp {{ $now.toFormat(\"HHmmss\") }}",
-        "description": "temporary"
+        "additionalFields": {
+          "description": "temporary"
+        }
       },
       "credentials": {
         "SwipeFlowApiKey": {
@@ -436,8 +442,10 @@
           "value": ""
         },
         "triggerId": "={{ $(\"Create manual trigger\").first().json._id ?? $(\"Create manual trigger\").first().json.id }}",
-        "payload": {
-          "from": "n8n"
+        "additionalFields": {
+          "payload": {
+            "from": "n8n"
+          }
         }
       },
       "credentials": {

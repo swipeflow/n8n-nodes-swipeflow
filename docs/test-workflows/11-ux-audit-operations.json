@@ -58,9 +58,11 @@
           "value": ""
         },
         "title": "UX audit carousel",
-        "description": "Three slides",
         "contentType": "carousel",
-        "content": "={{ JSON.stringify({ items: [ { type: \"image\", url: \"https://picsum.photos/id/10/600/400\", caption: \"One\" }, { type: \"image\", url: \"https://picsum.photos/id/20/600/400\", alt: \"Two\" }, { type: \"image\", url: $(\"Import media\").item.json.ref || \"https://picsum.photos/id/30/600/400\" } ] }) }}"
+        "content": "={{ JSON.stringify({ items: [ { type: \"image\", url: \"https://picsum.photos/id/10/600/400\", caption: \"One\" }, { type: \"image\", url: \"https://picsum.photos/id/20/600/400\", alt: \"Two\" }, { type: \"image\", url: $(\"Import media\").item.json.ref || \"https://picsum.photos/id/30/600/400\" } ] }) }}",
+        "additionalFields": {
+          "description": "Three slides"
+        }
       },
       "credentials": {
         "SwipeFlowApiKey": {
@@ -225,7 +227,9 @@
           "value": ""
         },
         "itemId": "={{ $(\"Create carousel\").item.json.id }}",
-        "comment": "UX audit reject"
+        "options": {
+          "comment": "UX audit reject"
+        }
       },
       "credentials": {
         "SwipeFlowApiKey": {

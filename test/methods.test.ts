@@ -1,7 +1,6 @@
 import type { INodeProperties, INodeType } from 'n8n-workflow';
 import { describe, expect, it } from 'vitest';
 import { Swipeflow } from '../nodes/SwipeFlow/Swipeflow.node';
-import { SwipeflowApproval } from '../nodes/SwipeFlow/SwipeflowApproval.node';
 import { SwipeflowTrigger } from '../nodes/SwipeFlow/SwipeflowTrigger.node';
 
 type Reference = { kind: 'listSearch' | 'loadOptions'; method: string };
@@ -31,7 +30,6 @@ function referencesIn(properties: INodeProperties[] = []): Reference[] {
 describe.each([
 	['Swipeflow', new Swipeflow()],
 	['SwipeflowTrigger', new SwipeflowTrigger()],
-	['SwipeflowApproval', new SwipeflowApproval()],
 ] as [string, INodeType][])('%s dropdown methods', (_name, node) => {
 	it('declares every method its properties refer to', () => {
 		const declared = node.methods as Record<string, Record<string, unknown>> | undefined;

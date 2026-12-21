@@ -27,10 +27,9 @@ describe('version 2: item.create', () => {
 				operation: 'create',
 				projectId: project,
 				title: 'Post',
-				description: 'Q3 launch',
 				contentType: 'text',
 				content: 'Hello',
-				additionalFields,
+				additionalFields: { description: 'Q3 launch', ...additionalFields },
 			},
 		});
 
@@ -171,7 +170,8 @@ describe('version 2: send and wait', () => {
 			api,
 			params: { resource: 'item', operation: 'wait', projectId: project, itemId: item.id },
 		});
-		const [[out]] = await result;
+		const outputs = await result;
+		const [out] = outputs[1];
 		expect(raw.putExecutionToWait).not.toHaveBeenCalled();
 		expect(out.json).toMatchObject({ decision: 'approved', approved: true });
 	});

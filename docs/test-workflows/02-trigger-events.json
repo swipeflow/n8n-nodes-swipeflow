@@ -280,7 +280,9 @@
           "value": ""
         },
         "itemId": "={{ $(\"Create item B\").item.json.id }}",
-        "comment": "nope"
+        "options": {
+          "comment": "nope"
+        }
       },
       "credentials": {
         "SwipeFlowApiKey": {
@@ -334,8 +336,10 @@
           "value": ""
         },
         "triggerId": "={{ $json._id }}",
-        "payload": {
-          "hello": "world"
+        "additionalFields": {
+          "payload": {
+            "hello": "world"
+          }
         }
       },
       "credentials": {

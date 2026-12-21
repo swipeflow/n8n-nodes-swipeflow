@@ -1,3 +1,4 @@
+import { routeToOutput } from '../nodes/SwipeFlow/wait/route';
 import { WAIT_INDEFINITELY } from 'n8n-workflow';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createClient } from '../nodes/SwipeFlow/shared/transport';
@@ -76,7 +77,13 @@ describe('waitForDecision', () => {
 					id: string;
 				});
 		const context = fakeContext({ api, params });
-		const output = await waitForDecision(context.ctx, createClient(context.ctx), 'p1', item.id);
+		const output = await waitForDecision(
+			context.ctx,
+			createClient(context.ctx),
+			'p1',
+			item.id,
+			routeToOutput,
+		);
 		return { ...context, output, itemId: item.id };
 	};
 
@@ -95,7 +102,7 @@ describe('waitForDecision', () => {
 		);
 		expect(webhook.name).toBe(`n8n wait exec=42 item=${itemId}`);
 		expect(raw.putExecutionToWait).toHaveBeenCalledWith(WAIT_INDEFINITELY);
-		expect(output).toEqual([raw.getInputData()]);
+		expect(output).toEqual([[], [], [], [], []]);
 	});
 
 	it('signs the resume URL for Create and Wait, which n8n validates by HMAC', async () => {
@@ -118,10 +125,11 @@ describe('waitForDecision', () => {
 		vi.useFakeTimers({ toFake: ['Date'] });
 		vi.setSystemTime(new Date('2026-09-21T12:00:00.000Z'));
 		const { raw } = await start({
-			limitWaitTime: true,
-			limitType: 'afterTimeInterval',
-			resumeAmount: 2,
-			resumeUnit: 'hours',
+			waitOptions: {
+				limitWaitTime: {
+					values: { limitType: 'afterTimeInterval', resumeAmount: 2, resumeUnit: 'hours' },
+				},
+			},
 		});
 
 		expect(raw.putExecutionToWait).toHaveBeenCalledWith(new Date('2026-09-21T14:00:00.000Z'));
@@ -138,7 +146,7 @@ describe('waitForDecision', () => {
 
 		expect(raw.putExecutionToWait).not.toHaveBeenCalled();
 		expect(api.webhooks.size).toBe(0);
-		expect(output[0][0].json).toMatchObject({
+		expect(output[2][0].json).toMatchObject({
 			decision: 'rejected',
 			approved: false,
 			comment: 'Not this one',
@@ -151,10 +159,11 @@ describe('waitForDecision', () => {
 		const context = fakeContext({
 			api,
 			params: {
-				limitWaitTime: true,
-				limitType: 'afterTimeInterval',
-				resumeAmount: 1,
-				resumeUnit: 'hours',
+				waitOptions: {
+					limitWaitTime: {
+						values: { limitType: 'afterTimeInterval', resumeAmount: 1, resumeUnit: 'hours' },
+					},
+				},
 			},
 		});
 		await waitForDecision(context.ctx, createClient(context.ctx), 'p1', itemId);
@@ -217,21 +226,31 @@ describe('waitForDecision', () => {
 
 	it('expires the webhook when the time limit passes, so SwipeFlow removes it', async () => {
 		await start({
-			limitWaitTime: true,
-			limitType: 'atSpecifiedTime',
-			maxDateAndTime: '2099-01-01T00:00:00Z',
+			waitOptions: {
+				limitWaitTime: {
+					values: { limitType: 'atSpecifiedTime', maxDateAndTime: '2099-01-01T00:00:00Z' },
+				},
+			},
 		});
 		expect([...api.webhooks.values()][0].expiresAt).toBe('2099-01-01T00:00:00.000Z');
 	});
 
 	it('moves the expiry when a retried wait registers again', async () => {
 		const { itemId } = await start({
-			limitWaitTime: true,
-			limitType: 'atSpecifiedTime',
-			maxDateAndTime: '2099-01-01T00:00:00Z',
+			waitOptions: {
+				limitWaitTime: {
+					values: { limitType: 'atSpecifiedTime', maxDateAndTime: '2099-01-01T00:00:00Z' },
+				},
+			},
 		});
 		await start(
-			{ limitWaitTime: true, limitType: 'atSpecifiedTime', maxDateAndTime: '2099-06-01T00:00:00Z' },
+			{
+				waitOptions: {
+					limitWaitTime: {
+						values: { limitType: 'atSpecifiedTime', maxDateAndTime: '2099-06-01T00:00:00Z' },
+					},
+				},
+			},
 			itemId,
 		);
 		const webhooks = [...api.webhooks.values()];
@@ -241,9 +260,11 @@ describe('waitForDecision', () => {
 
 	it('leaves no webhook behind when the time limit is already in the past', async () => {
 		const { raw } = await start({
-			limitWaitTime: true,
-			limitType: 'atSpecifiedTime',
-			maxDateAndTime: '2020-01-01T00:00:00Z',
+			waitOptions: {
+				limitWaitTime: {
+					values: { limitType: 'atSpecifiedTime', maxDateAndTime: '2020-01-01T00:00:00Z' },
+				},
+			},
 		});
 		expect(raw.putExecutionToWait).toHaveBeenCalledWith(new Date('2020-01-01T00:00:00Z'));
 		expect(api.webhooks.size).toBe(0);
