@@ -54,7 +54,7 @@ const version1Properties: INodeProperties[] = [
 				name: 'Get Many',
 				value: 'getAll',
 				description: 'Get many items in a project with filtering and sorting',
-				action: 'Get items',
+				action: 'Get many items',
 			},
 			{ name: 'Reject', value: 'reject', description: 'Reject an item', action: 'Reject item' },
 			{

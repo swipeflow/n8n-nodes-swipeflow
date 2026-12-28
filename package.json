@@ -1,6 +1,6 @@
 {
   "name": "@swipeflow/n8n-nodes-swipeflow",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "n8n community node for SwipeFlow",
   "keywords": [
     "n8n-community-node-package",
@@ -40,7 +40,8 @@
     "prepublishOnly": "n8n-node prerelease"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/**/*.tsbuildinfo"
   ],
   "n8n": {
     "n8nNodesApiVersion": 1,
